@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎉 ¡Feliz Cumpleaños! 🎉</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    }
+
+    h1 {
+      margin: 20px 0 10px 0;
+      font-size: 2.2em;
+      color: #ffdf6c;
+    }
+
+    p {
+      font-size: 1.2em;
+      color: #eee;
+      margin: 0 0 20px 0;
+    }
+
+    /* --- Contenedores --- */
+    .juego-contenedor {
+      width: 90%;
+      max-width: 500px;
+      margin: 0 auto 30px auto;
+    }
+
+    .carta-contenedor {
+      width: 90%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .carta-contenedor.active { display: block; }
+
+    .mensaje {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      color: #eee;
+      margin-bottom: 20px;
+      line-height: 1.5em;
+    }
+
+    .fotos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .foto {
+      width: 100px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+    .foto img {
+      width: 100%;
+      border-radius: 6px;
+    }
+
+    /* Tablero de memoria */
+    .tablero {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 10px;
+    }
+
+    .carta-memoria {
+      width: 100%;
+      padding-top: 100%; /* cuadrado perfecto */
+      position: relative;
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 2em;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #0f2027;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+
+    .carta-memoria.volteada {
+      background: #ffdf6c;
+      color: #203a43;
+      transform: rotateY(180deg);
+    }
+
+    /* Media Queries para móviles hasta 600px */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.6em; }
+      p { font-size: 1em; }
+
+      .juego-contenedor, .carta-contenedor { width: 95%; max-width: 100%; padding: 10px; }
+
+      .tablero { grid-gap: 8px; }
+      .carta-memoria { font-size: 1.5em; }
+      .foto { width: 80px; }
+      .mensaje { font-size: 0.9em; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎁 Juego de Memoria 🎁</h1>
+  <p>Encuentra las parejas de cumpleaños 🎂🎈🎉</p>
+
+  <div class="juego-contenedor" id="juegoContenedor">
+    <div class="tablero" id="tablero"></div>
+  </div>
+
+
+  <!-- Carta digital -->
+  <div class="carta-contenedor" id="cartaContenedor">
+    <h1>🏀 ¡Feliz Cumpleaños, Campeón! 🏀</h1>
+    <div class="mensaje">
+      Eres mi jugador estrella dentro y fuera de la cancha.  
+      Cada día me inspiras con tu pasión y esfuerzo 💪.  
+      Hoy celebro tu vida, tus logros y el amor que compartimos.  
+      ¡Que este año esté lleno de canastas, victorias y momentos felices! 🎉💖
+    </div>
+    <div class="fotos">
+      <div class="foto"><img src="c:\Users\User Name\Downloads\Imagen de WhatsApp 2025-09-28 a las 00.57.11_50f8cc09.jpg" alt="Jugando básquet"></div>
+      <div class="foto"><img src="c:\Users\User Name\Downloads\Imagen de WhatsApp 2025-09-28 a las 01.03.08_db58f91a.jpg" alt="Foto romántica"></div>
+      <div class="foto"><img src="c:\Users\User Name\Downloads\Imagen de WhatsApp 2025-09-28 a las 00.55.56_5c1d602e.jpg" alt="Sonrisa especial"></div>
+    </div>
+  </div>
+
+  <!-- Música -->
+  <audio id="musicaJuego" loop>
+    <source src="https://youtu.be/D5-auH9Icog?si=_gY4wOR0gXo2iS2q" type="audio/mpeg">
+  </audio>
+  <audio id="musicaCarta" loop>
+    <source src="https://youtu.be/OOFOyjNo_0c?si=WvV8K5viPcnmKVOE" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const tablero = document.getElementById("tablero");
+    const cartaContenedor = document.getElementById("cartaContenedor");
+    const musicaJuego = document.getElementById("musicaJuego");
+    const musicaCarta = document.getElementById("musicaCarta");
+
+    const iconos = ['🎂','🎈','🎁','🎉','🍰','🕯️','🥳','🎊']; 
+    let cartas = [...iconos, ...iconos].sort(() => 0.5 - Math.random());
+
+    let primerCarta = null;
+    let segundoCarta = null;
+    let bloqueado = false;
+    let paresEncontrados = 0;
+
+    // Activar música al primer toque
+    document.addEventListener("click", () => {
+      musicaJuego.play().catch(()=>{});
+    }, { once: true });
+
+    // Crear cartas en el tablero
+    cartas.forEach(icono => {
+      const div = document.createElement("div");
+      div.classList.add("carta-memoria");
+      div.dataset.icono = icono;
+      div.addEventListener("click", () => voltear(div));
+      div.addEventListener("touchstart", () => voltear(div));
+      tablero.appendChild(div);
+    });
+
+    function voltear(carta) {
+      if (bloqueado || carta.classList.contains("volteada")) return;
+      carta.classList.add("volteada");
+      carta.textContent = carta.dataset.icono;
+
+      if (!primerCarta) {
+        primerCarta = carta;
+      } else {
+        segundoCarta = carta;
+        bloqueado = true;
+        setTimeout(() => {
+          if (primerCarta.dataset.icono === segundoCarta.dataset.icono) {
+            primerCarta.style.visibility = "hidden";
+            segundoCarta.style.visibility = "hidden";
+            paresEncontrados++;
+            if (paresEncontrados === iconos.length) mostrarCartaFinal();
+          } else {
+            primerCarta.classList.remove("volteada");
+            primerCarta.textContent = "";
+            segundoCarta.classList.remove("volteada");
+            segundoCarta.textContent = "";
+          }
+          primerCarta = null;
+          segundoCarta = null;
+          bloqueado = false;
+        }, 700);
+      }
+    }
+
+    function mostrarCartaFinal() {
+      document.getElementById("juegoContenedor").style.display = "none";
+      cartaContenedor.classList.add("active");
+      musicaJuego.pause();
+      musicaCarta.play().catch(()=>{});
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
